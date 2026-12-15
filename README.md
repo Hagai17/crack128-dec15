@@ -24,12 +24,13 @@ sorted prime factors, one line per input, to `MAKEFUN_OUTPUT_DIR`
   time: the iteration `X -> X^2 + 1 mod N`, with `N` the product of the
   group's moduli, reduces modulo each member to that member's own rho
   sequence, so one Python loop advances five factorizations. Differences are
-  batch-multiplied (unrolled 4 steps) and gcd-checked every 64–256 steps;
-  members drop out as they split and survivors continue with the reduced
-  modulus and the same Brent segment state. A member whose two factors
-  collide in one batch is backtracked step by step, with a plain single rho
-  as fallback.
-- Duplicated inputs are factored once.
+  batch-multiplied (unrolled 4 steps, product reduced every two steps to
+  keep intermediates small) and gcd-checked every 64–128 steps, gated by a
+  single `gcd(Q, N)` so coprime batches skip the per-member gcds; members
+  drop out as they split and survivors continue with the reduced modulus and
+  the same Brent segment state. A member whose two factors collide in one
+  batch is backtracked step by step, with a plain single rho as fallback.
+- Duplicated inputs are factored once; inputs below 2 yield an empty line.
 
 Locally (Python 3.13, this machine) the public examples solve in roughly
 19 / 41 / 49 / 46 ms of compute (brief / edges / practice / full), and
